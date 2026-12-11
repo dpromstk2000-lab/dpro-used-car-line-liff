@@ -132,26 +132,14 @@ window.DPRO_CAR_CONFIG = Object.freeze({
   else removeTechnicalCopy();
 })();
 
-/* R3 Tutorial loader / DPRO-CAR-TUTORIAL-R3-V1.1-20260829 */
-(() => {
-  "use strict";
-  const params = new URLSearchParams(location.search);
-  const file = location.pathname.split("/").filter(Boolean).pop() || "index.html";
-  const stateExists = (() => { try { return Boolean(localStorage.getItem("dpro_car_tutorial_v1")); } catch { return false; } })();
-  const enabled = params.get("demo") === "1" || params.get("tutorial") === "1" || file === "demo-guide.html" || stateExists;
-  if (!enabled) return;
-  if (!document.querySelector('link[data-dpro-tutorial-asset="css"]')) {
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = "tutorial.css";
-    css.dataset.dproTutorialAsset = "css";
-    document.head.append(css);
+/* R13C: support only; legacy auto-launch disabled on API-connected pages. */
+(()=>{
+  // Explicit old public tutorial link only: route to the isolated DEMO; never unlock authentication.
+  const params=new URLSearchParams(location.search);
+  if(params.get('demo')==='1'&&params.get('tutorial')==='1'){
+    const file=location.pathname.split('/').pop();
+    const view=file==='owner-ipad.html'?'staff':['sell.html','inventory.html','vehicle.html','member.html'].includes(file)?'customer':'dashboard';
+    location.replace('owner-demo.html?view='+view+'&supportTutorial=1');return;
   }
-  if (!document.querySelector('script[data-dpro-tutorial-asset="js"]')) {
-    const script = document.createElement("script");
-    script.src = "tutorial.js";
-    script.defer = true;
-    script.dataset.dproTutorialAsset = "js";
-    document.head.append(script);
-  }
+  const s=document.createElement('script');s.src='car-support.js?v=R13C-20261211';s.defer=true;document.head.append(s);
 })();
